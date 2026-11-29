@@ -6,14 +6,14 @@ import {
   sendJson,
   type ApiRequest,
   type ApiResponse,
-} from '../../_lib/http'
-import { requireAuth, requireRateLimit } from '../../_lib/guard'
-import { beginIdempotent } from '../../_lib/idempotency'
-import { RATE_LIMITS } from '../../_lib/rateLimit'
-import { deleteObject, headObject, readObjectPrefix } from '../../_lib/r2'
-import { kindForMimeType, MAX_FILE_BYTES, isUuid } from '../../_lib/validation'
-import { SIGNATURE_PREFIX_BYTES, sniffFileKind } from '../../../shared/fileRules'
-import { DOCUMENT_SELECT_COLUMNS, toDocumentSummary, type DocumentRow } from '../../_lib/documents'
+} from '../../_lib/http.js'
+import { requireAuth, requireRateLimit } from '../../_lib/guard.js'
+import { beginIdempotent } from '../../_lib/idempotency.js'
+import { RATE_LIMITS } from '../../_lib/rateLimit.js'
+import { deleteObject, headObject, readObjectPrefix } from '../../_lib/r2.js'
+import { kindForMimeType, MAX_FILE_BYTES, isUuid } from '../../_lib/validation.js'
+import { SIGNATURE_PREFIX_BYTES, sniffFileKind } from '../../../shared/fileRules.js'
+import { DOCUMENT_SELECT_COLUMNS, toDocumentSummary, type DocumentRow } from '../../_lib/documents.js'
 
 function getDocumentId(req: ApiRequest): string | null {
   const segments = getPathSegments(req)

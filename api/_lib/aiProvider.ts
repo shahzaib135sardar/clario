@@ -1,14 +1,14 @@
-import { getAiProvider } from './env'
+import { getAiProvider } from './env.js'
 import {
   completeChat as completeAnthropicChat,
   completeGeneration as completeAnthropicGeneration,
   type ChatTurn,
-} from './anthropicClient'
-import { completeGroqChat, completeGroqGeneration } from './groqClient'
-import { ConfigurationError } from './env'
-import { CircuitOpenError, OverloadedError, TimeoutError } from './resilience'
-import { incCounter } from './metrics'
-import { logger } from './logger'
+} from './anthropicClient.js'
+import { completeGroqChat, completeGroqGeneration } from './groqClient.js'
+import { ConfigurationError } from './env.js'
+import { CircuitOpenError, OverloadedError, TimeoutError } from './resilience.js'
+import { incCounter } from './metrics.js'
+import { logger } from './logger.js'
 
 export type { ChatTurn }
 

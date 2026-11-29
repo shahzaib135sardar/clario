@@ -1,5 +1,5 @@
-import type { JobProfile } from './artifactSchemas'
-import type { FeedJob, JobSourceId } from './jobSources'
+import type { JobProfile } from './artifactSchemas.js'
+import type { FeedJob, JobOrigin } from './jobSources.js'
 
 // Ranks cached job listings against what the AI model read from a resume.
 // Deliberately plain keyword scoring, not another model call: it is fast,
@@ -8,7 +8,7 @@ import type { FeedJob, JobSourceId } from './jobSources'
 
 export type JobMatch = {
   id: string
-  source: JobSourceId
+  source: JobOrigin
   title: string
   company: string
   location: string

@@ -90,7 +90,7 @@
   "crons": [
     {
       "path": "/api/internal/warm-feeds",
-      "schedule": "0 */8 * * *"
+      "schedule": "0 6 * * *"
     }
   ]
 }

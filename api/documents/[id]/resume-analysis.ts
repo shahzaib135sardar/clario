@@ -8,16 +8,16 @@ import {
   BadRequestError,
   type ApiRequest,
   type ApiResponse,
-} from '../../_lib/http'
-import { requireAuth, requireRateLimit } from '../../_lib/guard'
-import { beginIdempotent } from '../../_lib/idempotency'
-import { emitEvent } from '../../_lib/events'
-import { RATE_LIMITS } from '../../_lib/rateLimit'
-import { isNonEmptyString, isUuid } from '../../_lib/validation'
-import { loadReadyDocumentWithText, truncateForContext } from '../../_lib/documentContext'
-import { completeGroqGeneration } from '../../_lib/groqClient'
-import { extractJsonObject, AiResponseParseError } from '../../_lib/jsonExtraction'
-import { validateResumeAnalysisContent, ArtifactShapeError, type ResumeAnalysisContent } from '../../_lib/artifactSchemas'
+} from '../../_lib/http.js'
+import { requireAuth, requireRateLimit } from '../../_lib/guard.js'
+import { beginIdempotent } from '../../_lib/idempotency.js'
+import { emitEvent } from '../../_lib/events.js'
+import { RATE_LIMITS } from '../../_lib/rateLimit.js'
+import { isNonEmptyString, isUuid } from '../../_lib/validation.js'
+import { loadReadyDocumentWithText, truncateForContext } from '../../_lib/documentContext.js'
+import { completeGroqGeneration } from '../../_lib/groqClient.js'
+import { extractJsonObject, AiResponseParseError } from '../../_lib/jsonExtraction.js'
+import { validateResumeAnalysisContent, ArtifactShapeError, type ResumeAnalysisContent } from '../../_lib/artifactSchemas.js'
 
 const JOB_DESCRIPTION_MAX_LENGTH = 6000
 

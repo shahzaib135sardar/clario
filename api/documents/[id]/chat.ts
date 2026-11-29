@@ -8,15 +8,25 @@ import {
   BadRequestError,
   type ApiRequest,
   type ApiResponse,
-} from '../../_lib/http'
-import { requireAuth, requireRateLimit } from '../../_lib/guard'
-import { beginIdempotent } from '../../_lib/idempotency'
-import { RATE_LIMITS } from '../../_lib/rateLimit'
-import { isNonEmptyString, isUuid } from '../../_lib/validation'
-import { loadReadyDocumentWithText, truncateForContext } from '../../_lib/documentContext'
-import { completeChat, type ChatTurn } from '../../_lib/aiProvider'
-import { completeExternalChat } from '../../_lib/externalChatbot'
-import { getChatProvider } from '../../_lib/env'
+} from '../../_lib/http.js'
+import { requireAuth, requireRateLimit } from '../../_lib/guard.js'
+import { beginIdempotent } from '../../_lib/idempotency.js'
+import { RATE_LIMITS } from '../../_lib/rateLimit.js'
+import { isNonEmptyString, isUuid } from '../../_lib/validation.js'
+import { loadReadyDocumentWithText, truncateForContext } from '../../_lib/documentContext.js'
+import { completeChat, type ChatTurn } from '../../_lib/aiProvider.js'
+import { completeExternalChat } from '../../_lib/externalChatbot.js'
+import { getChatProvider } from '../../_lib/env.js'
+import {
+  artifactIntro,
+  buildSystemPrompt,
+  detectArtifactIntent,
+  generateArtifact,
+  loadArtifactsById,
+  StudioError,
+  type ChatArtifact,
+  type ChatMode,
+} from '../../_lib/studio.js'
 
 const MESSAGE_MAX_LENGTH = 4000
 const HISTORY_TURN_LIMIT = 20 // most recent turns included as prompt context
@@ -26,6 +36,16 @@ type ChatMessageRow = {
   role: 'user' | 'assistant'
   content: string
   created_at: string
+  artifact_id?: string | null
+}
+
+type ChatMessageOut = Omit<ChatMessageRow, 'artifact_id'> & { artifact: ChatArtifact | null }
+
+const MESSAGE_COLUMNS = 'id, role, content, created_at, artifact_id'
+
+function toOut(row: ChatMessageRow, artifacts: Map<string, ChatArtifact>): ChatMessageOut {
+  const { artifact_id: artifactId, ...rest } = row
+  return { ...rest, artifact: artifactId ? (artifacts.get(artifactId) ?? null) : null }
 }
 
 function getDocumentId(req: ApiRequest): string | null {
@@ -33,21 +53,6 @@ function getDocumentId(req: ApiRequest): string | null {
   const index = segments.indexOf('documents')
   const id = index >= 0 ? segments[index + 1] : undefined
   return id ?? null
-}
-
-function buildSystemPrompt(fileName: string, documentText: string, truncated: boolean): string {
-  return [
-    'You are Clario, a document-intelligence assistant. Answer the user strictly ',
-    'using the document provided below. If the answer is not in the document, say ',
-    "so plainly rather than guessing. Be concise and cite the relevant part of the ",
-    'document in your own words when it helps.',
-    '',
-    `Document: ${fileName}`,
-    truncated ? '(Note: this document is long — only its first portion is shown below.)' : '',
-    '---',
-    documentText,
-    '---',
-  ].join('\n')
 }
 
 async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
@@ -72,7 +77,7 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
 
     const { data, error } = await client
       .from('chat_messages')
-      .select('id, role, content, created_at')
+      .select(MESSAGE_COLUMNS)
       .eq('document_id', documentId)
       .order('created_at', { ascending: true })
       .limit(500)
@@ -83,7 +88,13 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
       return
     }
 
-    sendJson(res, 200, { messages: data as ChatMessageRow[] })
+    const rows = data as ChatMessageRow[]
+    const artifacts = await loadArtifactsById(
+      client,
+      rows.map((row) => row.artifact_id).filter((id): id is string => Boolean(id)),
+      doc.file_name,
+    )
+    sendJson(res, 200, { messages: rows.map((row) => toOut(row, artifacts)) })
     return
   }
 
@@ -101,7 +112,9 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
     return
   }
 
-  const { message } = body as Record<string, unknown>
+  const { message, mode: rawMode, spoken: rawSpoken } = body as Record<string, unknown>
+  const mode: ChatMode = rawMode === 'teach' ? 'teach' : 'chat'
+  const spoken = rawSpoken === true
   if (!isNonEmptyString(message, MESSAGE_MAX_LENGTH)) {
     sendError(res, 400, `Enter a message up to ${MESSAGE_MAX_LENGTH} characters.`)
     return
@@ -110,7 +123,7 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
 
   const { data: priorRows, error: historyError } = await client
     .from('chat_messages')
-    .select('id, role, content, created_at')
+    .select(MESSAGE_COLUMNS)
     .eq('document_id', documentId)
     .order('created_at', { ascending: false })
     .limit(HISTORY_TURN_LIMIT)
@@ -125,7 +138,7 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const { data: insertedUserRow, error: insertUserError } = await client
     .from('chat_messages')
     .insert({ document_id: documentId, user_id: user.id, role: 'user', content: userMessage })
-    .select('id, role, content, created_at')
+    .select(MESSAGE_COLUMNS)
     .single()
 
   if (insertUserError || !insertedUserRow) {
@@ -134,8 +147,43 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
     return
   }
 
+  // If they asked for a summary, chart, plan or slides, make it right here in the chat.
+  // A lesson in progress is never interrupted by a stray keyword: only an explicit
+  // "make/create/generate ..." request counts while teaching.
+  const wanted = detectArtifactIntent(userMessage, { strict: mode === 'teach' })
+  if (wanted) {
+    let artifact: ChatArtifact | null = null
+    let failure = ''
+    try {
+      artifact = await generateArtifact(client, user.id, doc, wanted)
+    } catch (error) {
+      failure = error instanceof StudioError ? error.message : 'Could not make that right now.'
+    }
+    const text = artifact ? artifactIntro(wanted) : failure
+    const { data: row, error: rowError } = await client
+      .from('chat_messages')
+      .insert({
+        document_id: documentId,
+        user_id: user.id,
+        role: 'assistant',
+        content: text,
+        ...(artifact ? { artifact_id: artifact.id } : {}),
+      })
+      .select(MESSAGE_COLUMNS)
+      .single()
+    if (rowError || !row) {
+      console.error('chat:insert-artifact-reply', rowError)
+      sendJson(res, 200, { userMessage: toOut(insertedUserRow as ChatMessageRow, new Map()), assistantMessage: null, error: failure || 'It was made, but the reply could not be saved.' })
+      return
+    }
+    const map = new Map<string, ChatArtifact>()
+    if (artifact) map.set(artifact.id, artifact)
+    sendJson(res, 200, { userMessage: toOut(insertedUserRow as ChatMessageRow, map), assistantMessage: toOut(row as ChatMessageRow, map) })
+    return
+  }
+
   const { text: documentText, truncated } = truncateForContext(doc.extracted_text)
-  const systemPrompt = buildSystemPrompt(doc.file_name, documentText, truncated)
+  const systemPrompt = buildSystemPrompt({ fileName: doc.file_name, documentText, truncated, mode, spoken })
   const history: ChatTurn[] = [
     ...priorHistory.map((row) => ({ role: row.role, content: row.content })),
     { role: 'user' as const, content: userMessage },
@@ -152,7 +200,7 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
     // The user's message is already saved — only the reply failed — so the
     // conversation isn't lost and they can simply try again.
     sendJson(res, 200, {
-      userMessage: insertedUserRow as ChatMessageRow,
+      userMessage: toOut(insertedUserRow as ChatMessageRow, new Map()),
       assistantMessage: null,
       error: error instanceof Error ? error.message : 'The assistant could not reply. Please try again.',
     })
@@ -162,13 +210,13 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const { data: insertedAssistantRow, error: insertAssistantError } = await client
     .from('chat_messages')
     .insert({ document_id: documentId, user_id: user.id, role: 'assistant', content: reply })
-    .select('id, role, content, created_at')
+    .select(MESSAGE_COLUMNS)
     .single()
 
   if (insertAssistantError || !insertedAssistantRow) {
     console.error('chat:insert-assistant', insertAssistantError)
     sendJson(res, 200, {
-      userMessage: insertedUserRow as ChatMessageRow,
+      userMessage: toOut(insertedUserRow as ChatMessageRow, new Map()),
       assistantMessage: null,
       error: 'The assistant replied, but the reply could not be saved.',
     })
@@ -176,8 +224,8 @@ async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   }
 
   sendJson(res, 200, {
-    userMessage: insertedUserRow as ChatMessageRow,
-    assistantMessage: insertedAssistantRow as ChatMessageRow,
+    userMessage: toOut(insertedUserRow as ChatMessageRow, new Map()),
+    assistantMessage: toOut(insertedAssistantRow as ChatMessageRow, new Map()),
   })
 }
 

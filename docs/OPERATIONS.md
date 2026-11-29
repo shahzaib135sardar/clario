@@ -117,8 +117,8 @@ provider falls back, pages show friendly errors. Do this before big releases.
 - Free tiers: Vercel Hobby, Supabase, Upstash, Groq. Job feeds are cached (8 h fresh, 3 days stale) so a visitor never
   triggers a download storm; Remotive is limited to about 4 requests per day by its terms.
 - **Cold starts**: the first request after idle loads the function. Imports are kept lean; clients are created lazily;
-  the 8-hourly cron also keeps one function warm. Measure with the latency histogram's p99.
-- **Serverless limits**: Vercel Hobby allows **12 functions per deployment**; the project uses exactly 12
+  the daily cron also keeps one function warm. Measure with the latency histogram's p99.
+- **Serverless limits**: Vercel Hobby allows **12 functions per deployment**; the project uses 10
   (`server/__tests__` fails if more are added - put new endpoints into an existing dynamic route or under `api/_lib/`).
   Function duration and body size limits depend on plan; the app caps request time (`REQUEST_TIMEOUT_MS`, default 25 s) and bodies (2 MB).
 - Cheap by design: matching is local code, one AI call per resume analysis, results stored so they are not recomputed.

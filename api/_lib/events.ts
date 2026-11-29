@@ -1,4 +1,4 @@
-import { getContext, logger } from './logger'
+import { getContext, logger } from './logger.js'
 
 // A tiny typed publish/subscribe bus. Handlers can't break each other or the
 // request: every handler runs isolated, failures are logged and swallowed.

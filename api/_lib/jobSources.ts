@@ -1,6 +1,6 @@
-import { getRedis } from './rateLimit'
-import { resilientFetch } from './resilience'
-import { withLock } from './locks'
+import { getRedis } from './rateLimit.js'
+import { resilientFetch } from './resilience.js'
+import { withLock } from './locks.js'
 
 // Free, keyless public job boards. LinkedIn and Google Jobs have no free
 // official API (and scraping them breaks their terms), so they are not used.
@@ -16,6 +16,9 @@ import { withLock } from './locks'
 
 export type JobSourceId = 'remotive' | 'arbeitnow' | 'remoteok'
 
+/** Where a listing came from: an outside board, or a company posting on Clario itself. */
+export type JobOrigin = JobSourceId | 'clario'
+
 export type JobSourceInfo = { label: string; homepage: string; hosts: string[] }
 
 export const JOB_SOURCES: Record<JobSourceId, JobSourceInfo> = {
@@ -29,7 +32,7 @@ export const JOB_SOURCE_IDS = Object.keys(JOB_SOURCES) as JobSourceId[]
 /** A listing as cached. `text` is a short plain-text excerpt used for matching only. */
 export type FeedJob = {
   id: string
-  source: JobSourceId
+  source: JobOrigin
   title: string
   company: string
   location: string

@@ -1,4 +1,4 @@
-import { isUuid } from '../../_lib/validation'
+import { isUuid } from '../../_lib/validation.js'
 import {
   withErrorHandling,
   getPathSegments,
@@ -7,12 +7,12 @@ import {
   sendJson,
   type ApiRequest,
   type ApiResponse,
-} from '../../_lib/http'
-import { requireAuth, requireRateLimit } from '../../_lib/guard'
-import { emitEvent } from '../../_lib/events'
-import { RATE_LIMITS } from '../../_lib/rateLimit'
-import { deleteObject } from '../../_lib/r2'
-import { DOCUMENT_SELECT_COLUMNS, toDocumentSummary, type DocumentRow } from '../../_lib/documents'
+} from '../../_lib/http.js'
+import { requireAuth, requireRateLimit } from '../../_lib/guard.js'
+import { emitEvent } from '../../_lib/events.js'
+import { RATE_LIMITS } from '../../_lib/rateLimit.js'
+import { deleteObject } from '../../_lib/r2.js'
+import { DOCUMENT_SELECT_COLUMNS, toDocumentSummary, type DocumentRow } from '../../_lib/documents.js'
 
 function getDocumentId(req: ApiRequest): string | null {
   const segments = getPathSegments(req)

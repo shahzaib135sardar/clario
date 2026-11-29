@@ -126,7 +126,7 @@ Every item you listed, with an honest status. Status keys:
 | 87 | Chaos Engineering | Done | `maybeInjectChaos` (non-production only) |
 | 88 | Cost Optimization | Done | Cached feeds, local matching, one AI call per analysis, free-tier friendly |
 | 89 | Cold Starts | Done (mitigation) | Lazy init, lean imports, cron warms one instance. Not measurable here |
-| 90 | Serverless Limits | Done | Exactly 12 functions (test enforces <= 12); timeouts and body caps |
+| 90 | Serverless Limits | Done | 10 functions (test enforces <= 12); timeouts and body caps |
 | 91 | Latency | Done | Per-route histogram |
 | 92 | Throughput | Done | Request counters (rate in Prometheus) |
 | 93 | P99 Latency | Done | `percentileFromBuckets`, alert |

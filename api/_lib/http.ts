@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { randomUUID } from 'node:crypto'
-import { ConfigurationError } from './env'
-import { getContext, logger, runWithContext } from './logger'
-import { recordRequest, routeTemplate } from './metrics'
-import { resolveTrace } from './tracing'
-import { applySecurityHeaders, handlePreflight, isOriginAllowed } from './security'
-import { registerAuditSubscribers } from './audit'
-import { OverloadedError } from './resilience'
+import { ConfigurationError } from './env.js'
+import { getContext, logger, runWithContext } from './logger.js'
+import { recordRequest, routeTemplate } from './metrics.js'
+import { resolveTrace } from './tracing.js'
+import { applySecurityHeaders, handlePreflight, isOriginAllowed } from './security.js'
+import { registerAuditSubscribers } from './audit.js'
+import { OverloadedError } from './resilience.js'
 
 // Minimal hand-rolled helpers instead of the @vercel/node helper package —
 // that package pulls in a transitive ajv/path-to-regexp/undici chain with

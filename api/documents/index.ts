@@ -9,13 +9,13 @@ import {
   sendJson,
   type ApiRequest,
   type ApiResponse,
-} from '../_lib/http'
-import { requireAuth, requireRateLimit } from '../_lib/guard'
-import { beginIdempotent } from '../_lib/idempotency'
-import { emitEvent } from '../_lib/events'
-import { runSaga } from '../_lib/saga'
-import { RATE_LIMITS } from '../_lib/rateLimit'
-import { createSignedUploadUrl } from '../_lib/r2'
+} from '../_lib/http.js'
+import { requireAuth, requireRateLimit } from '../_lib/guard.js'
+import { beginIdempotent } from '../_lib/idempotency.js'
+import { emitEvent } from '../_lib/events.js'
+import { runSaga } from '../_lib/saga.js'
+import { RATE_LIMITS } from '../_lib/rateLimit.js'
+import { createSignedUploadUrl } from '../_lib/r2.js'
 import {
   FILE_NAME_MAX_LENGTH,
   MAX_EXTRACTED_CHARACTERS,
@@ -24,8 +24,8 @@ import {
   isWithinSizeLimit,
   kindForMimeType,
   sanitizeFileNameForKey,
-} from '../_lib/validation'
-import { DOCUMENT_SELECT_COLUMNS, toDocumentSummary, type DocumentRow } from '../_lib/documents'
+} from '../_lib/validation.js'
+import { DOCUMENT_SELECT_COLUMNS, toDocumentSummary, type DocumentRow } from '../_lib/documents.js'
 
 async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!requireMethod(req, res, ['GET', 'POST'])) return

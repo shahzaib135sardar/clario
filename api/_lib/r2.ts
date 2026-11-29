@@ -6,7 +6,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { getR2Config } from './env'
+import { getR2Config } from './env.js'
 
 const UPLOAD_URL_TTL_SECONDS = 300 // 5 minutes — long enough for a slow upload, short enough to limit replay risk
 const DOWNLOAD_URL_TTL_SECONDS = 300 // 5 minutes — regenerated on demand, never stored

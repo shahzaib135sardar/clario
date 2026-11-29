@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { getAnthropicConfig } from './env'
+import { getAnthropicConfig } from './env.js'
 
 let cachedClient: Anthropic | null = null
 

@@ -6,15 +6,15 @@ import {
   sendJson,
   type ApiRequest,
   type ApiResponse,
-} from '../_lib/http'
-import { getRedis } from '../_lib/rateLimit'
-import { getSupabaseConfig, getUpstashConfig } from '../_lib/env'
-import { renderPrometheus, sloReport } from '../_lib/metrics'
-import { runAsLeader } from '../_lib/locks'
-import { loadAllFeeds, JOB_SOURCES } from '../_lib/jobSources'
-import { withTimeout } from '../_lib/resilience'
-import { logger } from '../_lib/logger'
-import { bearerMatches } from '../_lib/security'
+} from '../_lib/http.js'
+import { getRedis } from '../_lib/rateLimit.js'
+import { getSupabaseConfig, getUpstashConfig } from '../_lib/env.js'
+import { renderPrometheus, sloReport } from '../_lib/metrics.js'
+import { runAsLeader } from '../_lib/locks.js'
+import { loadAllFeeds, JOB_SOURCES } from '../_lib/jobSources.js'
+import { withTimeout } from '../_lib/resilience.js'
+import { logger } from '../_lib/logger.js'
+import { bearerMatches } from '../_lib/security.js'
 
 // One function for the operational endpoints (kept to a single file because Vercel's
 // Hobby plan limits how many functions a project may have):

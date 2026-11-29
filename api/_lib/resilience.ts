@@ -1,6 +1,6 @@
-import { outboundTraceHeaders } from './tracing'
-import { logger } from './logger'
-import { incCounter } from './metrics'
+import { outboundTraceHeaders } from './tracing.js'
+import { logger } from './logger.js'
+import { incCounter } from './metrics.js'
 
 // Reliability building blocks for calls to other services (AI providers, job
 // boards): timeouts, retries with exponential backoff and jitter, a circuit

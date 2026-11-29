@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
-import { getRedis } from './rateLimit'
-import { sendError, getPathSegments, type ApiRequest, type ApiResponse } from './http'
-import { logger } from './logger'
+import { getRedis } from './rateLimit.js'
+import { sendError, getPathSegments, type ApiRequest, type ApiResponse } from './http.js'
+import { logger } from './logger.js'
 
 // Idempotency keys: a client that retries a POST (flaky mobile network, double
 // tap) sends the same `Idempotency-Key`, and the server runs the work once.

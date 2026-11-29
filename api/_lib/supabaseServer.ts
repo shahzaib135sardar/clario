@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
-import { getSupabaseConfig } from './env'
+import { getSupabaseConfig } from './env.js'
 
 /**
  * Builds a Supabase client scoped to one request's access token. Deliberately

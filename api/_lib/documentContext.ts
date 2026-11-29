@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { sendError, type ApiResponse } from './http'
-import type { DocumentStatus } from './documents'
+import { sendError, type ApiResponse } from './http.js'
+import type { DocumentStatus } from './documents.js'
 
 // Bounds how much extracted document text ever goes into one prompt. This
 // app does no chunking or embeddings-based retrieval (not part of the

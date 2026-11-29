@@ -126,22 +126,9 @@ export function getUsage(): Promise<UsageCounts> {
   return request<UsageCounts>('/api/usage')
 }
 
-// --- Chat (Milestone 4) -----------------------------------------------
-
-export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; created_at: string }
-
-export function listChatMessages(documentId: string): Promise<{ messages: ChatMessage[] }> {
-  return request<{ messages: ChatMessage[] }>(`/api/documents/${documentId}/chat`)
-}
-
-export function sendChatMessage(
-  documentId: string,
-  message: string,
-): Promise<{ userMessage: ChatMessage; assistantMessage: ChatMessage | null; error?: string }> {
-  return request(`/api/documents/${documentId}/chat`, { method: 'POST', body: JSON.stringify({ message }) })
-}
-
-// --- Generated artifacts (Milestone 5) ----------------------------------
+// --- Tutor chat -------------------------------------------------------------
+// One conversation per document. Summaries, charts, plans and slides are never
+// separate screens: they come back inside the chat when the person asks.
 
 export type SummaryContent = { headline: string; lede: string; points: { title: string; body: string }[] }
 export type ChartContent = {
@@ -157,40 +144,39 @@ export type PlanContent = {
   lede: string
   tasks: { task: string; note: string; estimatedMinutes: number }[]
 }
+export type PresentationContent = { deckTitle: string; deckSubtitle: string; slideCount: number }
 
 export type Artifact<T> = { id: string; content: T; createdAt: string }
 
-export function getSummary(documentId: string): Promise<{ summary: Artifact<SummaryContent> | null }> {
-  return request(`/api/documents/${documentId}/summary`)
-}
-export function generateSummary(documentId: string): Promise<{ summary: Artifact<SummaryContent> }> {
-  return request(`/api/documents/${documentId}/summary`, { method: 'POST' })
+export type ChatArtifact =
+  | { id: string; kind: 'summary'; content: SummaryContent; createdAt: string }
+  | { id: string; kind: 'chart'; content: ChartContent; createdAt: string }
+  | { id: string; kind: 'plan'; content: PlanContent; createdAt: string }
+  | { id: string; kind: 'ppt'; content: PresentationContent; createdAt: string; downloadUrl?: string }
+
+export type ChatMessage = {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  created_at: string
+  artifact: ChatArtifact | null
 }
 
-export function getChart(documentId: string): Promise<{ chart: Artifact<ChartContent> | null }> {
-  return request(`/api/documents/${documentId}/chart`)
-}
-export function generateChart(documentId: string): Promise<{ chart: Artifact<ChartContent> }> {
-  return request(`/api/documents/${documentId}/chart`, { method: 'POST' })
+export type ChatMode = 'chat' | 'teach'
+
+export function listChatMessages(documentId: string): Promise<{ messages: ChatMessage[] }> {
+  return request<{ messages: ChatMessage[] }>(`/api/documents/${documentId}/chat`)
 }
 
-export function getPlan(documentId: string): Promise<{ plan: Artifact<PlanContent> | null }> {
-  return request(`/api/documents/${documentId}/plan`)
-}
-export function generatePlan(documentId: string): Promise<{ plan: Artifact<PlanContent> }> {
-  return request(`/api/documents/${documentId}/plan`, { method: 'POST' })
-}
-
-// --- Presentation export (Milestone 6) ----------------------------------
-
-export type PresentationContent = { deckTitle: string; deckSubtitle: string; slideCount: number }
-export type Presentation = { id: string; content: PresentationContent; createdAt: string; downloadUrl: string }
-
-export function getPresentation(documentId: string): Promise<{ presentation: Presentation | null }> {
-  return request(`/api/documents/${documentId}/pptx`)
-}
-export function generatePresentation(documentId: string): Promise<{ presentation: Presentation }> {
-  return request(`/api/documents/${documentId}/pptx`, { method: 'POST' })
+export function sendChatMessage(
+  documentId: string,
+  message: string,
+  options: { mode?: ChatMode; spoken?: boolean } = {},
+): Promise<{ userMessage: ChatMessage; assistantMessage: ChatMessage | null; error?: string }> {
+  return request(`/api/documents/${documentId}/chat`, {
+    method: 'POST',
+    body: JSON.stringify({ message, mode: options.mode ?? 'chat', spoken: options.spoken === true }),
+  })
 }
 
 // --- Resume analyzer -----------------------------------------------------
@@ -209,7 +195,7 @@ export type ResumeAnalysisContent = {
 
 export type JobMatch = {
   id: string
-  source: 'remotive' | 'arbeitnow' | 'remoteok'
+  source: 'remotive' | 'arbeitnow' | 'remoteok' | 'clario'
   title: string
   company: string
   location: string
@@ -248,4 +234,48 @@ export function generateResumeAnalysis(
     method: 'POST',
     body: JSON.stringify({ jobDescription }),
   })
+}
+
+// --- Jobs posted by companies on Clario ----------------------------------
+
+export type JobType = 'full-time' | 'part-time' | 'contract' | 'internship'
+
+export type EmployerJob = {
+  id: string
+  company: string
+  title: string
+  location: string
+  remote: boolean
+  jobType: JobType
+  description: string
+  applyUrl: string
+  skills: string[]
+  salary: string
+  status: 'active' | 'closed'
+  createdAt: string
+}
+
+export type EmployerJobInput = {
+  company: string
+  title: string
+  location: string
+  remote: boolean
+  jobType: JobType
+  description: string
+  applyUrl: string
+  skills: string
+  salary: string
+}
+
+export function listMyJobPostings(): Promise<{ jobs: EmployerJob[] }> {
+  return request('/api/employer-jobs')
+}
+export function publishJobPosting(input: EmployerJobInput): Promise<{ job: EmployerJob }> {
+  return request('/api/employer-jobs', { method: 'POST', body: JSON.stringify(input) })
+}
+export function setJobPostingStatus(jobId: string, status: 'active' | 'closed'): Promise<{ job: EmployerJob }> {
+  return request(`/api/employer-jobs/${jobId}`, { method: 'PATCH', body: JSON.stringify({ status }) })
+}
+export function removeJobPosting(jobId: string): Promise<{ ok: true }> {
+  return request(`/api/employer-jobs/${jobId}`, { method: 'DELETE' })
 }

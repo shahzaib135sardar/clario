@@ -1,6 +1,6 @@
-import { eventBus, type EventEnvelope, type EventName } from './events'
-import { logger } from './logger'
-import { incCounter } from './metrics'
+import { eventBus, type EventEnvelope, type EventName } from './events.js'
+import { logger } from './logger.js'
+import { incCounter } from './metrics.js'
 
 // Writes one structured audit line for every sensitive action: who, what,
 // which resource, from where, under which request id. Appears in the platform

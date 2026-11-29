@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { getRedis } from './rateLimit'
-import { logger } from './logger'
+import { getRedis } from './rateLimit.js'
+import { logger } from './logger.js'
 
 // Distributed lock on Redis (SET NX PX with an owner token). The TTL means a
 // crashed holder can never block everyone forever (no deadlock), and the

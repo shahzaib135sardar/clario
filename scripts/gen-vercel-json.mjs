@@ -33,6 +33,6 @@ const config = {
   ],
   // Keeps the shared job-feed cache warm so a user's first request is not the one that pays for the downloads.
   // Vercel sends "Authorization: Bearer $CRON_SECRET" automatically when CRON_SECRET is set.
-  crons: [{ path: '/api/internal/warm-feeds', schedule: '0 */8 * * *' }],
+  crons: [{ path: '/api/internal/warm-feeds', schedule: '0 6 * * *' }],
 }
 writeFileSync('vercel.json', `${JSON.stringify(config, null, 2)}\n`)

@@ -3,7 +3,7 @@
  * - NEVER caches /api/* or anything cross-origin (Supabase, storage, AI): those carry
  *   private data and must always go to the network.
  * Bump CACHE_VERSION when this file's behaviour changes. */
-const CACHE_VERSION = 'v1'
+const CACHE_VERSION = 'v2'
 const SHELL_CACHE = `clario-shell-${CACHE_VERSION}`
 const ASSET_CACHE = `clario-assets-${CACHE_VERSION}`
 const PRECACHE = ['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']

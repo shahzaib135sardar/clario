@@ -1,6 +1,6 @@
-import { withErrorHandling, requireMethod, sendError, sendJson, type ApiRequest, type ApiResponse } from './_lib/http'
-import { requireAuth, requireRateLimit } from './_lib/guard'
-import { RATE_LIMITS } from './_lib/rateLimit'
+import { withErrorHandling, requireMethod, sendError, sendJson, type ApiRequest, type ApiResponse } from './_lib/http.js'
+import { requireAuth, requireRateLimit } from './_lib/guard.js'
+import { RATE_LIMITS } from './_lib/rateLimit.js'
 
 /**
  * Lightweight counts for the dashboard and settings pages — real numbers

@@ -1,7 +1,7 @@
-import { getExternalChatbotConfig } from './env'
-import type { ChatTurn } from './anthropicClient'
-import { UnsafeUrlError, assertSafeOutboundUrl } from './ssrf'
-import { resilientFetch } from './resilience'
+import { getExternalChatbotConfig } from './env.js'
+import type { ChatTurn } from './anthropicClient.js'
+import { UnsafeUrlError, assertSafeOutboundUrl } from './ssrf.js'
+import { resilientFetch } from './resilience.js'
 
 export class AiProviderError extends Error {}
 

@@ -18,20 +18,18 @@ export type RouteDefinition = {
 
 export const ROUTES: readonly RouteDefinition[] = [
   { pattern: '/api/usage', file: 'usage.ts', load: () => import('../api/usage') },
+  { pattern: '/api/employer-jobs', file: 'employer-jobs/index.ts', load: () => import('../api/employer-jobs/index') },
+  { pattern: '/api/employer-jobs/:id', file: 'employer-jobs/[id].ts', load: () => import('../api/employer-jobs/[id]') },
   { pattern: '/api/documents', file: 'documents/index.ts', load: () => import('../api/documents/index') },
   { pattern: '/api/documents/:id', file: 'documents/[id]/index.ts', load: () => import('../api/documents/[id]/index') },
-  { pattern: '/api/documents/:id/chart', file: 'documents/[id]/chart.ts', load: () => import('../api/documents/[id]/chart') },
   { pattern: '/api/documents/:id/chat', file: 'documents/[id]/chat.ts', load: () => import('../api/documents/[id]/chat') },
   { pattern: '/api/documents/:id/confirm', file: 'documents/[id]/confirm.ts', load: () => import('../api/documents/[id]/confirm') },
   { pattern: '/api/documents/:id/jobs', file: 'documents/[id]/jobs.ts', load: () => import('../api/documents/[id]/jobs') },
-  { pattern: '/api/documents/:id/plan', file: 'documents/[id]/plan.ts', load: () => import('../api/documents/[id]/plan') },
-  { pattern: '/api/documents/:id/pptx', file: 'documents/[id]/pptx.ts', load: () => import('../api/documents/[id]/pptx') },
   {
     pattern: '/api/documents/:id/resume-analysis',
     file: 'documents/[id]/resume-analysis.ts',
     load: () => import('../api/documents/[id]/resume-analysis'),
   },
-  { pattern: '/api/documents/:id/summary', file: 'documents/[id]/summary.ts', load: () => import('../api/documents/[id]/summary') },
   { pattern: '/api/internal/:task', file: 'internal/[task].ts', load: () => import('../api/internal/[task]') },
 ]
 

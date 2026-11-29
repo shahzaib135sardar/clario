@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { getRedis } from './rateLimit'
-import { backoffDelay } from './resilience'
+import { getRedis } from './rateLimit.js'
+import { backoffDelay } from './resilience.js'
 
 // A small reliable job queue on Redis lists with retries and a dead-letter
 // queue (DLQ). Jobs that keep failing are parked in the DLQ instead of being

@@ -1,6 +1,6 @@
-import { getGroqConfig } from './env'
-import type { ChatTurn } from './anthropicClient'
-import { CircuitOpenError, TimeoutError, resilientFetch } from './resilience'
+import { getGroqConfig } from './env.js'
+import type { ChatTurn } from './anthropicClient.js'
+import { CircuitOpenError, TimeoutError, resilientFetch } from './resilience.js'
 
 export class AiProviderError extends Error {}
 

@@ -1,7 +1,7 @@
-import { getBearerToken, sendError, type ApiRequest, type ApiResponse } from './http'
-import { checkRateLimit } from './rateLimit'
-import { authenticate, type AuthedRequest } from './supabaseServer'
-import { setContextValue } from './logger'
+import { getBearerToken, sendError, type ApiRequest, type ApiResponse } from './http.js'
+import { checkRateLimit } from './rateLimit.js'
+import { authenticate, type AuthedRequest } from './supabaseServer.js'
+import { setContextValue } from './logger.js'
 
 export async function requireAuth(req: ApiRequest, res: ApiResponse): Promise<AuthedRequest | null> {
   const token = getBearerToken(req)

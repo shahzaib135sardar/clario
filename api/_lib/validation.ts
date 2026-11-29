@@ -5,7 +5,7 @@ import {
   isWithinSizeLimit,
   sniffFileKind,
   type SupportedFileKind,
-} from '../../shared/fileRules'
+} from '../../shared/fileRules.js'
 
 export { MAX_FILE_BYTES, MAX_EXTRACTED_CHARACTERS, isWithinSizeLimit, sniffFileKind }
 

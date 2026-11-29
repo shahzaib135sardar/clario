@@ -9,7 +9,7 @@ const JOB_SOURCE_LINKS = [
   { label: 'Arbeitnow', href: 'https://www.arbeitnow.com' },
   { label: 'Remote OK', href: 'https://remoteok.com' },
 ]
-const JOB_SOURCE_LABELS: Record<string, string> = { remotive: 'Remotive', arbeitnow: 'Arbeitnow', remoteok: 'Remote OK' }
+const JOB_SOURCE_LABELS: Record<string, string> = { remotive: 'Remotive', arbeitnow: 'Arbeitnow', remoteok: 'Remote OK', clario: 'Clario' }
 
 function formatPostedAgo(postedAt: string | null): string {
   if (!postedAt) return ''
@@ -87,21 +87,21 @@ export function JobSuggestions({ documentId }: { documentId: string }) {
       {jobs.map((job, index) => <li key={job.id} className="job-card" style={{ '--i': Math.min(index, 8) } as React.CSSProperties}>
         <span className="job-card-icon" aria-hidden="true"><Briefcase size={17} /></span>
         <div className="job-main">
-          <h3>{job.title}</h3>
+          <h3>{job.title}{job.source === 'clario' && <span className="clario-badge">Posted on Clario</span>}</h3>
           <p className="job-meta">{[job.company, job.salary].filter(Boolean).join(' · ')}{job.location && <span className="job-location"><MapPin size={11} /> {job.location}</span>}</p>
           {job.snippet && <p className="job-snippet">{job.snippet}</p>}
           {job.matchedSkills.length > 0 && <div className="keyword-chips job-skills">{job.matchedSkills.map((skill) => <span key={skill}>{skill}</span>)}</div>}
-          <p className="job-source">via {JOB_SOURCE_LABELS[job.source] ?? job.source}{formatPostedAgo(job.postedAt) && ` · ${formatPostedAgo(job.postedAt)}`}</p>
+          <p className="job-source">{job.source === 'clario' ? 'Posted directly on Clario' : `via ${JOB_SOURCE_LABELS[job.source] ?? job.source}`}{formatPostedAgo(job.postedAt) && ` · ${formatPostedAgo(job.postedAt)}`}</p>
         </div>
         <div className="job-side">
           <span className="job-score" title="How closely this listing matches your resume">{job.score}% fit</span>
-          {job.url.startsWith('https://') && <a className="button button-dark button-small" href={job.url} target="_blank" rel="noopener noreferrer">View job <ArrowRight size={14} /></a>}
+          {(job.url.startsWith('https://') || (job.source === 'clario' && job.url.startsWith('mailto:'))) && <a className="button button-dark button-small" href={job.url} target="_blank" rel="noopener noreferrer">{job.source === 'clario' ? 'Apply' : 'View job'} <ArrowRight size={14} /></a>}
         </div>
       </li>)}
     </ul>}
 
     <p className="resume-disclaimer">
-      Listings come from {JOB_SOURCE_LINKS.map((source, index) => <span key={source.label}>{index > 0 && (index === JOB_SOURCE_LINKS.length - 1 ? ' and ' : ', ')}<a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></span>)}.
+      Jobs marked "Posted on Clario" were published by the hiring company here. Other listings come from {JOB_SOURCE_LINKS.map((source, index) => <span key={source.label}>{index > 0 && (index === JOB_SOURCE_LINKS.length - 1 ? ' and ' : ', ')}<a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></span>)}.
       "View job" opens the original listing on the board that published it, where you apply. Listings can change or close at any time, and nothing from your resume is shared with these sites.
     </p>
   </section>

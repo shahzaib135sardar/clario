@@ -1,6 +1,6 @@
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
-import { getUpstashConfig } from './env'
+import { getUpstashConfig } from './env.js'
 
 // A shared Redis-backed store — never in-memory counters, which don't
 // persist across separate serverless function instances and would let a
@@ -65,6 +65,10 @@ export const RATE_LIMITS = {
 
   resumeAnalyzePerUser: { name: 'resume-analyze-user', limit: 10, windowSeconds: 3600 },
   jobsRefreshPerUser: { name: 'jobs-refresh-user', limit: 10, windowSeconds: 3600 },
+
+  employerJobCreatePerUser: { name: 'employer-job-create-user', limit: 10, windowSeconds: 3600 },
+  employerJobChangePerUser: { name: 'employer-job-change-user', limit: 60, windowSeconds: 3600 },
+  employerJobListPerUser: { name: 'employer-job-list-user', limit: 120, windowSeconds: 3600 },
 
   usageGetPerUser: { name: 'usage-get-user', limit: 120, windowSeconds: 3600 },
 } as const

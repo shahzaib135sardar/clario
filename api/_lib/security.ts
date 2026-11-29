@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
-import type { ApiRequest, ApiResponse } from './http'
+import type { ApiRequest, ApiResponse } from './http.js'
 
 // Defence-in-depth for the API. Clario authenticates with a bearer token in the
 // Authorization header (not cookies), so classic CSRF doesn't apply; browsers

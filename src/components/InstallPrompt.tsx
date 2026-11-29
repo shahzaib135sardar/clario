@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Download, Share, X } from 'lucide-react'
 import { INSTALL_DISMISSED_KEY, chooseInstallHint, isIosSafari } from '../lib/pwa'
 
@@ -25,6 +26,7 @@ export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null)
   const [dismissed, setDismissed] = useState(readDismissed)
   const [standalone, setStandalone] = useState(isStandalone)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     const onPrompt = (event: Event) => {
@@ -49,7 +51,8 @@ export function InstallPrompt() {
     hasNativePrompt: installEvent !== null,
     ios: isIosSafari(navigator.userAgent, navigator.maxTouchPoints),
   })
-  if (hint === 'none') return null
+  // Never sit on top of the chat box.
+  if (hint === 'none' || pathname.startsWith('/documents/')) return null
 
   function dismiss() {
     setDismissed(true)

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { getContext, type LogContext } from './logger'
+import { getContext, type LogContext } from './logger.js'
 
 // W3C Trace Context (https://www.w3.org/TR/trace-context/): a `traceparent`
 // header of the form `00-<32 hex trace id>-<16 hex span id>-<2 hex flags>`.
